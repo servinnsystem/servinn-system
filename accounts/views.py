@@ -475,10 +475,12 @@ def profile_file(request, email, kind):
             destination = reverse('admin_account_profile', args=[email])
             label = 'Back to account profile'
         else:
-            message = ('This document is not available on this server. Open Documents & corrections '
-                       'and upload the original file again. Your replacement will be submitted for administrator review.')
-            destination = reverse('upload_documents') if request.session.get('user_role') == 'job_seeker' else reverse('employer_dashboard')
-            label = 'Open Documents & corrections' if request.session.get('user_role') == 'job_seeker' else 'Back to dashboard'
+            seeker = request.session.get('user_role') == 'job_seeker'
+            message = ('This document is unavailable. Open ' +
+                       ('Documents & corrections' if seeker else 'Company Settings') +
+                       ' and upload the original file again. Your replacement will be submitted for administrator review.')
+            destination = reverse('upload_documents') if seeker else reverse('create_company')
+            label = 'Open Documents & corrections' if seeker else 'Open Company Settings'
         response = render(request, 'error.html', {'error_title': 'Document unavailable',
             'error_message': message, 'error_message_json': json.dumps(message),
             'return_url': destination, 'return_label': label}, status=404)

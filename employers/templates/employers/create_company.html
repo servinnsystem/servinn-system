@@ -445,7 +445,7 @@
                 <div class="verification-type"><span>ID type</span><strong>{{ emp_data.id_type|default:'Not provided' }}</strong></div>
                 <ul class="verification-list">
                 <li class="verification-item">
-                <div class="verification-item-title"><span class="verification-file-icon" aria-hidden="true">&#▤;</span>ID front</div>
+                <div class="verification-item-title"><span class="verification-file-icon" aria-hidden="true">▤;</span>ID front</div>
                 {% if emp_data.id_document_file %}
                 <a class="verification-download" href="{% url 'profile_file' request.session.user_email 'id_document' %}" aria-label="Download ID front">Download document <span aria-hidden="true">&darr;</span></a>
                 {% else %}<p class="verification-missing">No upload recorded</p>{% endif %}
@@ -464,6 +464,17 @@
                 </li>
                 </ul>
                 <p class="verification-note">Can’t open an older document? The original file may need to be restored or uploaded again.</p>
+                <form method="post" action="{% url 'create_company' %}" enctype="multipart/form-data" style="margin-top:18px">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="replace_documents">
+                    <h3>Replace verification documents</h3>
+                    <p class="verification-intro">Choose the missing files below. Leave other fields empty to keep those documents. Replacements require administrator review.</p>
+                    {{ documents_form.non_field_errors }}
+                    {% for field in documents_form %}
+                    <div class="field" style="margin-bottom:14px">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+                    {% endfor %}
+                    <button type="submit">Submit documents for review</button>
+                </form>
             </section>
         </aside>
 

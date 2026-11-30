@@ -7,6 +7,24 @@ from employers import views
 
 
 class EmployerFlowTests(SimpleTestCase):
+    @patch('accounts.uploads.save_upload')
+    @patch('employers.views.db')
+    def test_replacement_id_is_saved_and_requires_review(self, db, upload):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        upload.return_value = {'path': 'replacement', 'name': 'id.pdf', 'content_type': 'application/pdf'}
+        doc = db.collection.return_value.document.return_value
+        doc.get.return_value.to_dict.return_value = {'company_name': 'Example', 'verified': True}
+        response = views.create_company(self.request({
+            'action': 'replace_documents',
+            'id_document': SimpleUploadedFile('id.pdf', b'%PDF-1.4 test')}))
+        self.assertEqual(response.status_code, 302)
+        changes = doc.update.call_args.args[0]
+        self.assertEqual(changes['id_document_file']['path'], 'replacement')
+        self.assertFalse(changes['verified'])
+        self.assertEqual(changes['clearance_status'], 'Under Review')
+        self.assertNotIn('id_document_back_file', changes)
+        self.assertNotIn('company_name', changes)
+
     def request(self, data=None):
         factory = RequestFactory()
         request = factory.get('/') if data is None else factory.post('/', data)

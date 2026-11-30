@@ -112,15 +112,42 @@ def create_company(request):
     employer_email = request.session.get('user_email')
     emp_ref = db.collection('users').document(employer_email)
 
-    from .forms import CompanyProfileForm
+    from .forms import CompanyProfileForm, EmployerDocumentsForm
     snapshot = emp_ref.get()
     if not snapshot.exists:
         messages.error(request, 'Please sign in again to load your company account.')
         return redirect('login')
     emp_data = snapshot.to_dict()
-    form = CompanyProfileForm(request.POST if request.method == 'POST' else None,
-                              request.FILES if request.method == 'POST' else None, initial=emp_data)
-    if request.method == 'POST' and form.is_valid():
+    documents_submission = request.method == 'POST' and request.POST.get('action') == 'replace_documents'
+    documents_form = EmployerDocumentsForm(request.POST if documents_submission else None,
+                                           request.FILES if documents_submission else None)
+    if documents_submission and documents_form.is_valid():
+        from accounts.uploads import save_upload, private_storage
+        paths = []
+        try:
+            updates = {}
+            for name, upload in documents_form.cleaned_data.items():
+                if upload:
+                    metadata = save_upload(upload)
+                    paths.append(metadata['path'])
+                    metadata['uploaded_at'] = timezone.now()
+                    updates[name + '_file'] = metadata
+            updates.update(clearance_status='Under Review', verified=False)
+            emp_ref.update(updates)
+        except Exception:
+            for path in paths:
+                try:
+                    private_storage.delete(path)
+                except Exception:
+                    pass
+            documents_form.add_error(None, 'Unable to save documents. Please try again.')
+        else:
+            messages.success(request, 'Documents submitted for administrator review.')
+            return redirect('create_company')
+    company_submission = request.method == 'POST' and not documents_submission
+    form = CompanyProfileForm(request.POST if company_submission else None,
+                              request.FILES if company_submission else None, initial=emp_data)
+    if company_submission and form.is_valid():
         from accounts.uploads import save_upload, private_storage
         changes = dict(form.cleaned_data)
         photo = changes.pop('profile_photo', None)
@@ -141,7 +168,8 @@ def create_company(request):
             request.session['user_name'] = form.cleaned_data['company_name']
             messages.success(request, 'Company profile updated successfully.')
             return redirect('create_company')
-    return render(request, 'employers/create_company.html', {'emp_data': emp_data, 'form': form})
+    return render(request, 'employers/create_company.html', {'emp_data': emp_data, 'form': form,
+                                                           'documents_form': documents_form})
 
 
 @role_required(allowed_roles=['employer'])

@@ -1,5 +1,14 @@
 from servinn_core.moderation import RespectfulTextFormMixin
 from django import forms
+from jobseekers.workflow_forms import DocumentUploadForm
+
+
+class EmployerDocumentsForm(DocumentUploadForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in list(self.fields):
+            if name not in ('id_document', 'id_document_back', 'selfie_document'):
+                del self.fields[name]
 
 
 class CompanyProfileForm(RespectfulTextFormMixin, forms.Form):
