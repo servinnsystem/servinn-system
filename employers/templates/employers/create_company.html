@@ -321,6 +321,7 @@
         <form
             action="{% url 'create_company' %}"
             method="post"
+            enctype="multipart/form-data"
         >
 
             {% csrf_token %}

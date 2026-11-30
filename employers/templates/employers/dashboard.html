@@ -103,7 +103,7 @@
             <a class="brand" href="{% url 'employer_dashboard' %}">{% include 'includes/brand_logo.html' %}SERVINN</a>
             <div class="user-profile-summary">
                 {% if employer.profile_photo_file %}
-                <img src="{% url 'profile_file' request.session.user_email 'profile_photo' %}" class="avatar-img" alt="Profile Photo">
+                <img src="{% url 'profile_file' request.session.user_email 'profile_photo' %}" class="avatar-img" alt="Company profile" data-fallback-src="{% static 'images/default-avatar.svg' %}">
                 {% elif employer.profile_photo %}
                 <img src="data:image/jpeg;base64,{{ employer.profile_photo }}" class="avatar-img" alt="Company profile" data-fallback-src="{% static 'images/default-avatar.svg' %}">
                 {% else %}<img src="{% static 'images/default-avatar.svg' %}" class="avatar-img" alt="Company profile">{% endif %}

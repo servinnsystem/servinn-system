@@ -118,11 +118,24 @@ def create_company(request):
         messages.error(request, 'Please sign in again to load your company account.')
         return redirect('login')
     emp_data = snapshot.to_dict()
-    form = CompanyProfileForm(request.POST if request.method == 'POST' else None, initial=emp_data)
+    form = CompanyProfileForm(request.POST if request.method == 'POST' else None,
+                              request.FILES if request.method == 'POST' else None, initial=emp_data)
     if request.method == 'POST' and form.is_valid():
+        from accounts.uploads import save_upload, private_storage
+        changes = dict(form.cleaned_data)
+        photo = changes.pop('profile_photo', None)
+        uploaded = None
         try:
-            emp_ref.update(form.cleaned_data)
+            if photo:
+                uploaded = save_upload(photo)
+                changes['profile_photo_file'] = uploaded
+            emp_ref.update(changes)
         except Exception:
+            if uploaded:
+                try:
+                    private_storage.delete(uploaded['path'])
+                except Exception:
+                    pass
             form.add_error(None, 'Unable to save your company profile. Please try again.')
         else:
             request.session['user_name'] = form.cleaned_data['company_name']

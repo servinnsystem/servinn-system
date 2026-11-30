@@ -3,6 +3,27 @@ from django import forms
 
 
 class CompanyProfileForm(RespectfulTextFormMixin, forms.Form):
+    profile_photo = forms.FileField(required=False, label='Company photo / logo',
+                                   help_text='Upload a JPG or PNG, up to 5 MB. Leave blank to keep your current photo.',
+                                   widget=forms.ClearableFileInput(attrs={'accept': 'image/jpeg,image/png'}))
+
+    def clean_profile_photo(self):
+        upload = self.cleaned_data.get('profile_photo')
+        if not upload:
+            return None
+        if upload.size > 5 * 1024 * 1024:
+            raise forms.ValidationError('The photo must be 5 MB or smaller.')
+        header = upload.read(16)
+        upload.seek(0)
+        from pathlib import Path
+        kind = ('image/png' if header.startswith(b'\x89PNG\r\n\x1a\n') else
+                'image/jpeg' if header.startswith(b'\xff\xd8\xff') else None)
+        extensions = {'image/png': ('.png',), 'image/jpeg': ('.jpg', '.jpeg')}
+        if kind is None or Path(upload.name).suffix.lower() not in extensions[kind]:
+            raise forms.ValidationError('Upload a JPG or PNG photo with a matching file extension.')
+        upload.content_type = kind
+        return upload
+
     company_name = forms.CharField(max_length=200, label='Company / business name')
     industry = forms.CharField(max_length=150, help_text='For example: Retail, Construction, Food Services.')
     location = forms.CharField(max_length=200, label='City / municipality and province')
@@ -14,7 +35,7 @@ class CompanyProfileForm(RespectfulTextFormMixin, forms.Form):
 
     def sections(self):
         return [
-            {'title': 'Company essentials', 'fields': [self[name] for name in ('company_name', 'industry', 'location', 'company_size')]},
+            {'title': 'Company essentials', 'fields': [self[name] for name in ('profile_photo', 'company_name', 'industry', 'location', 'company_size')]},
             {'title': 'Contact information', 'fields': [self[name] for name in ('business_email', 'business_phone', 'website')]},
             {'title': 'Your company story', 'fields': [self['description']]},
         ]
