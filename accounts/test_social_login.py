@@ -12,6 +12,7 @@ from accounts.views import google_login, google_callback, verify_google_email
 
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend', SERVINN_OAUTH_IGNORE_SAVED=True,
+                   SERVINN_MAIL_IGNORE_SAVED=True,
                    GOOGLE_OAUTH_CLIENT_ID='test.apps.googleusercontent.com', GOOGLE_OAUTH_CLIENT_SECRET='test-secret',
                    GOOGLE_OAUTH_REDIRECT_URI='http://127.0.0.1:8000/accounts/google-callback/')
 class SocialLoginTests(SimpleTestCase):

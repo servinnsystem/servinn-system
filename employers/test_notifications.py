@@ -6,7 +6,7 @@ from django.utils import timezone
 from employers.views import update_applicant_status
 
 
-@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend', DEFAULT_FROM_EMAIL='servinn@example.com')
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend', DEFAULT_FROM_EMAIL='servinn@example.com', SERVINN_MAIL_IGNORE_SAVED=True)
 class AcceptanceNotificationTests(SimpleTestCase):
     def request(self, status='Accepted'):
         request = RequestFactory().post('/', {'status': status, 'candidate_message': 'Please contact us for your start date.'})
@@ -121,7 +121,10 @@ class AcceptanceNotificationTests(SimpleTestCase):
         ref = self.application(db)
         request = self.request('Interview Invitation')
         data = request.POST.copy()
-        data['interview_at'] = '2026-11-30T09:30'
+        from datetime import timedelta
+        schedule = timezone.localtime(timezone.now()) + timedelta(days=2)
+        schedule = schedule.replace(hour=9, minute=30, second=0, microsecond=0)
+        data['interview_at'] = schedule.strftime('%Y-%m-%dT%H:%M')
         data['interview_location'] = 'https://meet.google.com/example'
         data['candidate_message'] = 'Please bring your resume.'
         request.POST = data

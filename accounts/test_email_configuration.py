@@ -7,6 +7,7 @@ from django.test import SimpleTestCase, override_settings
 
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend',
+                   SERVINN_MAIL_IGNORE_SAVED=True,
                    EMAIL_HOST_USER='sender@gmail.com', EMAIL_HOST_PASSWORD='test-only-secret')
 class EmailConfigurationTests(SimpleTestCase):
     @override_settings(EMAIL_HOST_USER='', EMAIL_HOST_PASSWORD='')
