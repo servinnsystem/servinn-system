@@ -36,6 +36,13 @@ class SupabaseStorageTests(SimpleTestCase):
             self.storage.open('abc123')
 
     @patch('accounts.supabase_storage.requests.request')
+    def test_legacy_missing_object_is_not_a_service_outage(self, request):
+        request.return_value = Mock(status_code=400)
+        request.return_value.json.return_value = {'statusCode': '404', 'error': 'not_found'}
+        with self.assertRaises(FileNotFoundError):
+            self.storage.open('abc123')
+
+    @patch('accounts.supabase_storage.requests.request')
     def test_denied_request_does_not_expose_provider_body(self, request):
         request.return_value = Mock(status_code=403, text='private provider details')
         with self.assertRaisesRegex(RuntimeError, 'Check the private bucket') as error:

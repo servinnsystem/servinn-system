@@ -33,7 +33,18 @@ class SupabasePrivateStorage:
                 headers=headers, timeout=(10, 30), allow_redirects=False, **kwargs)
         except requests.RequestException:
             raise RuntimeError('Document storage is unavailable. Please try again.') from None
-        if response.status_code == 404:
+        # Older Storage responses wrap a missing object in HTTP 400.
+        # Inspect only known codes; never expose provider messages or file paths.
+        missing = response.status_code == 404
+        if response.status_code == 400 and method == 'GET':
+            try:
+                details = response.json()
+            except ValueError:
+                details = {}
+            if isinstance(details, dict):
+                missing = (details.get('code') in ('NoSuchKey', 'NoSuchObject', 'not_found')
+                           or str(details.get('statusCode')) == '404')
+        if missing:
             response.close()
             raise FileNotFoundError('Document unavailable.')
         if not 200 <= response.status_code < 300:
