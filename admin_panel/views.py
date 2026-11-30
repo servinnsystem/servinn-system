@@ -17,7 +17,7 @@ def account_profile(request, account_id):
 
     groups = [('Personal & contact details', [
         ('full_name', 'Full name'), ('email', 'Email address'),
-        ('contact_number', 'Contact number'), ('phone_number', 'Sign-in phone'),
+        ('contact_number', 'Contact number'),
         ('gender', 'Gender'), ('date_of_birth', 'Date of birth'), ('nationality', 'Nationality'), ('location', 'Location')])]
     groups.append(('Address information', [('street_address', 'House number / street'),
         ('barangay', 'Barangay'), ('city_municipality', 'City / municipality'),

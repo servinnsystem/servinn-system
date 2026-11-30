@@ -43,7 +43,6 @@
     <p class="documents-note">Review the account details and download submitted documents.</p>
     <div class="account-status-list">
       <div class="account-status-line"><span>Profile setup</span><span class="account-status-pill {% if account.profile_completed %}complete{% endif %}">{{ account.profile_completed|yesno:'Complete,Incomplete' }}</span></div>
-      <div class="account-status-line"><span>Phone verification</span><span class="account-status-pill {% if account.phone_verified %}complete{% endif %}">{{ account.phone_verified|yesno:'Verified,Not verified' }}</span></div>
       <div class="account-status-line"><span>ID type</span><strong>{{ account.id_type|default:'Not provided' }}</strong></div>
     </div>
     <div class="account-document-list">
