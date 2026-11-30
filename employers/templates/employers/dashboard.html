@@ -111,9 +111,9 @@
                 <p class="user-role">{{ employer.location|default:'Employer account' }}</p>
             </div>
             <ul class="nav-menu">
-                <li class="nav-item active"><a href="{% url 'employer_dashboard' %}"><span class="nav-icon" aria-hidden="true">&#9783;</span>Dashboard</a></li>
+                <li class="nav-item {% if not postings_only %}active{% endif %}"><a href="{% url 'employer_dashboard' %}"><span class="nav-icon" aria-hidden="true">&#9783;</span>Dashboard</a></li>
                 <li class="nav-item"><a href="{% url 'post_job' %}"><span class="nav-icon" aria-hidden="true">&#9998;</span>Post New Job</a></li>
-                <li class="nav-item"><a href="#job-postings"><span class="nav-icon" aria-hidden="true">&#9634;</span>Job Postings</a></li>
+                <li class="nav-item {% if postings_only %}active{% endif %}"><a href="{% url 'employer_job_postings' %}" {% if postings_only %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">&#9634;</span>Job Postings</a></li>
                 <li class="nav-item"><a href="{% url 'view_applicants' %}"><span class="nav-icon" aria-hidden="true">&#9825;</span>Applicants</a></li>
                 <li class="nav-item"><a href="{% url 'create_company' %}"><span class="nav-icon" aria-hidden="true">&#9881;</span>Company Settings</a></li>
                 <li class="nav-item"><a href="{% url 'logout' %}"><span class="nav-icon" aria-hidden="true">&#8594;</span>Logout</a></li>
@@ -127,18 +127,21 @@
     </aside>
     <main class="main-content">
         <div class="topbar">
-            <nav class="top-links" aria-label="Quick links"><a href="{% url 'employer_dashboard' %}">Home</a><a href="#job-postings">Jobs</a><a href="{% url 'view_applicants' %}">Applicants</a><a href="{% url 'create_company' %}">My Profile</a></nav>
+            <nav class="top-links" aria-label="Quick links"><a href="{% url 'employer_dashboard' %}">Home</a><a href="{% url 'employer_job_postings' %}">Jobs</a><a href="{% url 'view_applicants' %}">Applicants</a><a href="{% url 'create_company' %}">My Profile</a></nav>
             <div class="top-actions"><input class="search" type="search" id="job-search" placeholder="Search your jobs..." aria-label="Search your posted jobs"><a class="post-button" href="{% url 'post_job' %}">Post a Job</a></div>
         </div>
         {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
-        <header class="header-bar"><h1>Dashboard</h1></header>
+        <header class="header-bar"><h1>{% if postings_only %}My job postings{% else %}Dashboard{% endif %}</h1>{% if postings_only %}<p>View and manage the jobs you have posted, including jobs awaiting administrator review.</p>{% endif %}</header>
+        {% if not postings_only %}
         <section class="metrics-grid" aria-label="Hiring statistics">
-            <a href="#job-postings" class="metric-card"><div><div class="metric-value">{{ total_jobs|stringformat:'02d' }}</div><p>Posted Jobs</p></div><span class="metric-icon" aria-hidden="true">&#9634;</span></a>
+            <a href="{% url 'employer_job_postings' %}" class="metric-card"><div><div class="metric-value">{{ total_jobs|stringformat:'02d' }}</div><p>Posted Jobs</p></div><span class="metric-icon" aria-hidden="true">&#9634;</span></a>
             <a href="{% url 'view_applicants' %}" class="metric-card"><div><div class="metric-value">{{ shortlisted_hired|stringformat:'02d' }}</div><p>Shortlisted / Hired</p></div><span class="metric-icon" aria-hidden="true">&#9825;</span></a>
             <a href="{% url 'view_applicants' %}" class="metric-card"><div><div class="metric-value">{{ total_applicants|stringformat:'02d' }}</div><p>Applications</p></div><span class="metric-icon" aria-hidden="true">&#9737;</span></a>
-            <a href="#job-postings" class="metric-card"><div><div class="metric-value">{{ active_jobs|stringformat:'02d' }}</div><p>Active Jobs</p></div><span class="metric-icon" aria-hidden="true">&#9998;</span></a>
+            <a href="{% url 'employer_job_postings' %}" class="metric-card"><div><div class="metric-value">{{ active_jobs|stringformat:'02d' }}</div><p>Active Jobs</p></div><span class="metric-icon" aria-hidden="true">&#9998;</span></a>
         </section>
+        {% endif %}
         <div class="content-grid">
+            {% if not postings_only %}
             <section class="panel"><div class="panel-header"><h2>Hiring Overview</h2><span>All time</span></div>
                 <div class="chart"><p class="chart-note">A snapshot of your job postings and candidate applications.</p>
                     <div class="bar-row"><span>Posted jobs</span><div class="bar-track"><div class="bar-fill" data-width="{% widthratio total_jobs overview_max 100 %}"></div></div><strong>{{ total_jobs }}</strong></div>
@@ -147,7 +150,8 @@
                     <div class="bar-row"><span>Shortlisted / hired</span><div class="bar-track"><div class="bar-fill" data-width="{% widthratio shortlisted_hired overview_max 100 %}"></div></div><strong>{{ shortlisted_hired }}</strong></div>
                 </div>
             </section>
-        <section id="job-postings" class="panel">
+            {% endif %}
+        <section id="job-postings" class="panel" {% if postings_only %}style="grid-column:1 / -1"{% endif %}>
             <div class="panel-header"><h2>Posted Jobs</h2><a class="add-job-link" href="{% url 'post_job' %}">+ Add new</a></div>
             <div class="active-jobs-grid">
                 {% for job in recent_jobs %}
@@ -170,6 +174,7 @@
             </div>
         </section>
         </div>
+        {% if not postings_only %}
         <section class="panel applicant-summary" aria-labelledby="applicant-summary-title">
             <div class="panel-header"><h2 id="applicant-summary-title">Application Status</h2><a href="{% url 'view_applicants' %}">Manage applicants &#8599;</a></div>
             <div class="pie-layout">
@@ -191,10 +196,11 @@
                 {% empty %}<tr><td colspan="3">No applications received yet.</td></tr>{% endfor %}</tbody>
             </table></div>
         </section>
+        {% endif %}
     </main>
 </div>
 <script>
-    const breakdown = JSON.parse(document.getElementById('application-breakdown').textContent);
+    const breakdown = JSON.parse(document.getElementById('application-breakdown')?.textContent || '[]');
     const applicationTotal = breakdown.reduce((sum, item) => sum + item.count, 0);
     if (applicationTotal > 0) {
         let start = 0;

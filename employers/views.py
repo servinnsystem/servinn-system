@@ -61,7 +61,7 @@ def edit_job(request, job_id):
     return render(request, 'employers/post_job.html', {'editing': True, 'form': form, 'job_id': job_id})
 
 @role_required(allowed_roles=['employer'])
-def dashboard(request):
+def dashboard(request, postings_only=False):
     """Employer dashboard showing active job postings and applicant statistics."""
     employer_email = request.session.get('user_email')
 
@@ -92,6 +92,7 @@ def dashboard(request):
         item['percentage'] = round(item['count'] / len(applications) * 100, 1) if applications else 0
 
     context = {
+        'postings_only': postings_only,
         'application_breakdown': application_breakdown,
         'overview_max': max(len(jobs_list), len(applications), 1),
         'total_jobs': len(jobs_list),
