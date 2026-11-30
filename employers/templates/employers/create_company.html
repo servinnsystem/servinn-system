@@ -425,6 +425,21 @@
 
             </section>
 
+            <section class="card" style="margin-top:24px" aria-labelledby="verification-documents-title">
+                <h2 id="verification-documents-title" class="side-title">Your verification documents</h2>
+                <p class="muted">These documents are private. Only you and authorized administrators can access them.</p>
+                <p>ID type: {{ emp_data.id_type|default:'Not provided' }}</p>
+                {% if emp_data.id_document_file %}
+                <p><a href="{% url 'profile_file' request.session.user_email 'id_document' %}">Download ID front &darr;</a></p>
+                {% else %}<p class="muted">No ID front upload recorded.</p>{% endif %}
+                {% if emp_data.id_document_back_file %}
+                <p><a href="{% url 'profile_file' request.session.user_email 'id_document_back' %}">Download ID back &darr;</a></p>
+                {% else %}<p class="muted">No ID back upload recorded.</p>{% endif %}
+                {% if emp_data.selfie_document_file %}
+                <p><a href="{% url 'profile_file' request.session.user_email 'selfie_document' %}">Download selfie holding ID &darr;</a></p>
+                {% else %}<p class="muted">No verification selfie upload recorded.</p>{% endif %}
+                <small>An upload record does not guarantee that an older file is still available. Missing originals must be restored or uploaded again.</small>
+            </section>
         </aside>
 
     </div>
