@@ -4,7 +4,21 @@ from django.core.files.storage import FileSystemStorage
 
 
 # Keep identity documents outside the publicly served media directory.
-private_storage = FileSystemStorage(location=settings.BASE_DIR / 'private_uploads')
+from django.utils.functional import LazyObject
+
+
+class PrivateStorage(LazyObject):
+    def _setup(self):
+        if settings.SUPABASE_URL or settings.SUPABASE_SECRET_KEY:
+            from .supabase_storage import SupabasePrivateStorage
+            self._wrapped = SupabasePrivateStorage(
+                settings.SUPABASE_URL, settings.SUPABASE_SECRET_KEY,
+                settings.SUPABASE_STORAGE_BUCKET)
+        else:
+            self._wrapped = FileSystemStorage(location=settings.BASE_DIR / 'private_uploads')
+
+
+private_storage = PrivateStorage()
 
 
 def save_upload(upload):

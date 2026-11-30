@@ -203,3 +203,7 @@ PRIVACY_CONTACT_EMAIL = os.getenv('PRIVACY_CONTACT_EMAIL', 'support@servinn.ph')
 FIRESTORE_PROJECT_ID = os.getenv('FIRESTORE_PROJECT_ID', '')
 FIRESTORE_CREDENTIALS_FILE = os.getenv('FIRESTORE_CREDENTIALS_FILE', '.runtime/firestore-service-account.json')
 FIRESTORE_DATABASE_ID = os.getenv('FIRESTORE_DATABASE_ID', '(default)')
+
+SUPABASE_URL = os.getenv('SUPABASE_URL', '').strip()
+SUPABASE_SECRET_KEY = os.getenv('SUPABASE_SECRET_KEY', '').strip()
+SUPABASE_STORAGE_BUCKET = os.getenv('SUPABASE_STORAGE_BUCKET', 'servinn-private').strip()
