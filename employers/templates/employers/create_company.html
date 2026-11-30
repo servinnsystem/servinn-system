@@ -265,6 +265,20 @@
         header nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
         @media(max-width:650px){header{flex-wrap:wrap}header nav{width:100%;gap:8px}header nav a{flex:1;padding:10px 12px;font-size:12px}}
         @media(prefers-reduced-motion:reduce){header nav a{transition:none}}
+        .verification-card{margin-top:24px}
+        .verification-card .side-title{margin:0 0 10px;font-size:19px;line-height:1.4}
+        .verification-intro{font-size:13px;line-height:1.7;color:#64786e;margin:0 0 18px}
+        .verification-type{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;padding:12px;background:#f1f6f2;border-radius:10px;font-size:13px;margin-bottom:16px}
+        .verification-type span{color:#64786e}
+        .verification-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+        .verification-item{padding:14px;border:1px solid #dce7df;border-radius:12px}
+        .verification-item-title{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;margin-bottom:10px}
+        .verification-file-icon{display:grid;place-items:center;width:30px;height:34px;border-radius:8px;background:#edf3e8;color:#315b48;flex-shrink:0}
+        .verification-download{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px;padding:9px 12px;border:1px solid #cbded0;border-radius:8px;background:#f2f7f3;color:#234c3b;text-decoration:none;font-size:13px;font-weight:600;transition:background .15s,border-color .15s}
+        .verification-download:hover{background:#e2eee5;border-color:#315b48}
+        .verification-download:focus-visible{outline:3px solid #8daf47;outline-offset:3px}
+        .verification-missing{margin:0;color:#64786e;font-size:13px}
+        .verification-note{border-top:1px solid #e1e9e3;padding-top:14px;margin:18px 0 0;font-size:12px;line-height:1.7;color:#64786e}
     </style>
 </head>
 
@@ -425,20 +439,31 @@
 
             </section>
 
-            <section class="card" style="margin-top:24px" aria-labelledby="verification-documents-title">
+            <section class="card verification-card" aria-labelledby="verification-documents-title">
                 <h2 id="verification-documents-title" class="side-title">Your verification documents</h2>
-                <p class="muted">These documents are private. Only you and authorized administrators can access them.</p>
-                <p>ID type: {{ emp_data.id_type|default:'Not provided' }}</p>
+                <p class="verification-intro">Private documents, accessible only to you and authorized administrators.</p>
+                <div class="verification-type"><span>ID type</span><strong>{{ emp_data.id_type|default:'Not provided' }}</strong></div>
+                <ul class="verification-list">
+                <li class="verification-item">
+                <div class="verification-item-title"><span class="verification-file-icon" aria-hidden="true">&#▤;</span>ID front</div>
                 {% if emp_data.id_document_file %}
-                <p><a href="{% url 'profile_file' request.session.user_email 'id_document' %}">Download ID front &darr;</a></p>
-                {% else %}<p class="muted">No ID front upload recorded.</p>{% endif %}
+                <a class="verification-download" href="{% url 'profile_file' request.session.user_email 'id_document' %}" aria-label="Download ID front">Download document <span aria-hidden="true">&darr;</span></a>
+                {% else %}<p class="verification-missing">No upload recorded</p>{% endif %}
+                </li>
+                <li class="verification-item">
+                <div class="verification-item-title"><span class="verification-file-icon" aria-hidden="true">&#9636;</span>ID back</div>
                 {% if emp_data.id_document_back_file %}
-                <p><a href="{% url 'profile_file' request.session.user_email 'id_document_back' %}">Download ID back &darr;</a></p>
-                {% else %}<p class="muted">No ID back upload recorded.</p>{% endif %}
+                <a class="verification-download" href="{% url 'profile_file' request.session.user_email 'id_document_back' %}" aria-label="Download ID back">Download document <span aria-hidden="true">&darr;</span></a>
+                {% else %}<p class="verification-missing">No upload recorded</p>{% endif %}
+                </li>
+                <li class="verification-item">
+                <div class="verification-item-title"><span class="verification-file-icon" aria-hidden="true">&#9636;</span>Selfie holding ID</div>
                 {% if emp_data.selfie_document_file %}
-                <p><a href="{% url 'profile_file' request.session.user_email 'selfie_document' %}">Download selfie holding ID &darr;</a></p>
-                {% else %}<p class="muted">No verification selfie upload recorded.</p>{% endif %}
-                <small>An upload record does not guarantee that an older file is still available. Missing originals must be restored or uploaded again.</small>
+                <a class="verification-download" href="{% url 'profile_file' request.session.user_email 'selfie_document' %}" aria-label="Download selfie holding ID">Download document <span aria-hidden="true">&darr;</span></a>
+                {% else %}<p class="verification-missing">No upload recorded</p>{% endif %}
+                </li>
+                </ul>
+                <p class="verification-note">Can’t open an older document? The original file may need to be restored or uploaded again.</p>
             </section>
         </aside>
 
