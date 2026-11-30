@@ -97,3 +97,32 @@ class ProfileUploadTests(SimpleTestCase):
         self.assertEqual(profile_file(request, 'other@example.com', 'id_document').status_code, 403)
         for kind in ('id_document_back', 'selfie_document'):
             self.assertEqual(profile_file(request, 'other@example.com', kind).status_code, 403)
+
+    def test_missing_file_explains_reupload_without_disclosing_path(self):
+        request = self.request(1)
+        request.session['user_role'] = 'job_seeker'
+        self.doc.get.return_value.to_dict.return_value = {'id_document_file': {'path': 'missing-private-id', 'name': 'id.pdf', 'content_type': 'application/pdf'}}
+        response = profile_file(request, 'owner@example.com', 'id_document')
+        self.assertContains(response, 'Document unavailable', status_code=404)
+        self.assertContains(response, 'upload the original file again', status_code=404)
+        self.assertContains(response, '/jobseeker/upload-documents/', status_code=404)
+        self.assertNotIn(b'missing-private-id', response.content)
+        self.assertEqual(response['Cache-Control'], 'private, no-store')
+
+    def test_authenticated_admin_without_applicant_session_can_access_file(self):
+        from unittest.mock import Mock
+        request = self.request(1)
+        request.session = {}
+        request.user = Mock(is_authenticated=True, is_active=True, is_superuser=True)
+        path = self.storage.save('private-id', SimpleUploadedFile('id.pdf', b'%PDF-test'))
+        self.doc.get.return_value.to_dict.return_value = {'id_document_file': {'path': path, 'name': 'id.pdf', 'content_type': 'application/pdf'}}
+        response = profile_file(request, 'other@example.com', 'id_document')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(b''.join(response.streaming_content), b'%PDF-test')
+        response.close()
+
+    def test_missing_metadata_has_safe_recovery_link(self):
+        request = self.request(1)
+        self.doc.get.return_value.to_dict.return_value = {}
+        response = profile_file(request, 'owner@example.com', 'id_document')
+        self.assertContains(response, 'Document unavailable', status_code=404)

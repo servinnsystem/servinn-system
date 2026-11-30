@@ -457,22 +457,41 @@ def home_view(request):
 def profile_file(request, email, kind):
     from django.http import FileResponse, HttpResponseForbidden, Http404
     from .uploads import private_storage
-    if not request.session.get('user_email'):
+    is_admin = request.user.is_authenticated and request.user.is_active and request.user.is_superuser
+    if not request.session.get('user_email') and not is_admin:
         return HttpResponseForbidden()
     if kind not in ('profile_photo', 'id_document', 'id_document_back', 'selfie_document', 'resume_document', 'nbi_clearance', 'police_clearance', 'barangay_clearance'):
         raise Http404
-    if request.session.get('user_email') != email and not (request.user.is_authenticated and request.user.is_active and request.user.is_superuser):
+    if request.session.get('user_email') != email and not is_admin:
         return HttpResponseForbidden()
     snapshot = db.collection('users').document(email).get()
     metadata = (snapshot.to_dict() or {}).get(kind + '_file') if snapshot.exists else None
-    if not metadata:
-        raise Http404
+    def unavailable():
+        import json
+        from django.urls import reverse
+        if is_admin:
+            message = ('This document is not available on this server. Its upload record may exist, '
+                       'but the original file must be restored from the upload server or re-uploaded by the account owner.')
+            destination = reverse('admin_account_profile', args=[email])
+            label = 'Back to account profile'
+        else:
+            message = ('This document is not available on this server. Open Documents & corrections '
+                       'and upload the original file again. Your replacement will be submitted for administrator review.')
+            destination = reverse('upload_documents') if request.session.get('user_role') == 'job_seeker' else reverse('employer_dashboard')
+            label = 'Open Documents & corrections' if request.session.get('user_role') == 'job_seeker' else 'Back to dashboard'
+        response = render(request, 'error.html', {'error_title': 'Document unavailable',
+            'error_message': message, 'error_message_json': json.dumps(message),
+            'return_url': destination, 'return_label': label}, status=404)
+        response['Cache-Control'] = 'private, no-store'
+        return response
+    if not isinstance(metadata, dict) or not metadata.get('path'):
+        return unavailable()
     try:
         response = FileResponse(private_storage.open(metadata['path'], 'rb'),
                                 as_attachment=kind != 'profile_photo',
-                                filename=metadata['name'], content_type=metadata['content_type'])
+                                filename=metadata.get('name') or 'document', content_type=metadata.get('content_type') or 'application/octet-stream')
     except FileNotFoundError:
-        raise Http404
+        return unavailable()
     response['Cache-Control'] = 'private, no-store'
     response['X-Content-Type-Options'] = 'nosniff'
     return response
