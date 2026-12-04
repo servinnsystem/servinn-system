@@ -13,7 +13,7 @@
       {% for account in users %}
         <tr>
           <td>
-            <strong>{{ account.company_name|default:account.full_name }}</strong><br>
+            <strong>{% firstof account.company_name account.full_name account.email "Account" %}</strong><br>
             <span class="muted">{{ account.email }}</span>
             {% if account.contact_number %}
               <br><small class="muted">{{ account.contact_number }}</small>
@@ -43,7 +43,7 @@
           <td>
             <a class="button" style="margin-bottom:12px" href="{% url 'admin_account_profile' account.email %}">View profile</a><br>
             {% if account.id_document_file %}
-              <a class="document-link" href="{% url 'profile_file' account.email 'id_document' %}" aria-label="Download ID document for {{ account.company_name|default:account.full_name }}">
+              <a class="document-link" href="{% url 'profile_file' account.email 'id_document' %}" aria-label="Download ID document for {% firstof account.company_name account.full_name account.email "Account" %}">
                 Download ID
               </a>
             {% else %}
@@ -69,7 +69,7 @@
                   <textarea id="notes-{{ forloop.counter }}" name="admin_notes" rows="3">{{ account.admin_notes }}</textarea>
                 </div>
 
-                <button type="submit" class="button" aria-label="Save verification decision for {{ account.company_name|default:account.full_name }}">
+                <button type="submit" class="button" aria-label="Save verification decision for {% firstof account.company_name account.full_name account.email "Account" %}">
                   Save decision
                 </button>
               </form>

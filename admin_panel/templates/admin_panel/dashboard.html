@@ -59,9 +59,9 @@
       <div class="decisions-heading"><div><h2 id="recent-decisions-heading">Recent profile decisions</h2><p class="muted">Latest recorded review for each account.</p></div><a class="decisions-all" href="{% url 'manage_users' %}">All accounts <span aria-hidden="true">&rarr;</span></a></div>
       <div class="decisions-list">
       {% for account in recent_reviews %}
-        <a class="review-row" href="{% url 'admin_account_profile' account.email %}" aria-label="View {{ account.company_name|default:account.full_name|default:account.email }} profile, {{ account.clearance_status }}">
+        <a class="review-row" href="{% url 'admin_account_profile' account.email %}" aria-label="View {% firstof account.company_name account.full_name account.email "Account" %} profile, {{ account.clearance_status }}">
           <span class="review-icon" aria-hidden="true">{% if account.clearance_status == 'Verified' %}&#10003;{% elif account.clearance_status == 'Rejected' %}&#215;{% else %}&#9998;{% endif %}</span>
-          <span class="review-content"><strong>{{ account.company_name|default:account.full_name|default:account.email }}</strong><span class="review-meta"><time datetime="{{ account.reviewed_at|date:'c' }}">{{ account.reviewed_at|date:'M j, Y, g:i a' }}</time><span>Reviewed by {{ account.reviewed_by|default:'Administrator' }}</span></span></span>
+          <span class="review-content"><strong>{% firstof account.company_name account.full_name account.email "Account" %}</strong><span class="review-meta"><time datetime="{{ account.reviewed_at|date:'c' }}">{{ account.reviewed_at|date:'M j, Y, g:i a' }}</time><span>Reviewed by {{ account.reviewed_by|default:'Administrator' }}</span></span></span>
           <span class="review-end"><span class="review-status {% if account.clearance_status == 'Verified' %}review-verified{% elif account.clearance_status == 'Rejected' %}review-rejected{% else %}review-correction{% endif %}">{{ account.clearance_status }}</span><span class="review-arrow" aria-hidden="true">&rarr;</span></span>
         </a>
       {% empty %}<div class="review-empty"><strong>No decisions yet</strong><p class="muted">Completed profile reviews will appear here.</p></div>{% endfor %}

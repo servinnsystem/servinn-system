@@ -43,6 +43,20 @@ class AdminAccessTests(SimpleTestCase):
         authenticate.assert_called_once()
 
     @patch('admin_panel.views.db')
+    def test_employer_list_handles_missing_personal_name(self, db):
+        from admin_panel.views import manage_users
+        doc = Mock(id='company@example.com')
+        doc.to_dict.return_value = {'role': 'employer', 'company_name': 'Example Company',
+                                   'id_document_file': {'path': 'private-file'}}
+        db.collection.return_value.stream.return_value = [doc]
+        request = self.request('admin', True)
+        request.GET = request.GET.copy()
+        request.GET['role'] = 'employer'
+        response = manage_users(request)
+        self.assertContains(response, 'Example Company')
+        self.assertContains(response, 'Download ID document for Example Company')
+
+    @patch('admin_panel.views.db')
     def test_manage_users_template(self, db):
         from admin_panel.views import manage_users
         doc = Mock(id='seeker@example.com')
