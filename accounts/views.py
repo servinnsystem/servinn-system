@@ -199,9 +199,10 @@ def create_profile(request):
         return redirect('login')
     user_data = snapshot.to_dict()
     def profile_context(values):
+        from .id_types import ID_TYPE_CHOICES
         selected = normalize_skills(values.getlist('skills') if hasattr(values, 'getlist') else values.get('skills'))
         return {'user_data': values, 'selected_skills': selected,
-                'job_categories': skill_category_choices(selected)}
+                'job_categories': skill_category_choices(selected), 'id_type_choices': ID_TYPE_CHOICES}
     if user_data.get('profile_completed'):
         return redirect('employer_dashboard' if user_data.get('role') == 'employer' else 'jobseeker_dashboard')
 

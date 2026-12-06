@@ -16,7 +16,8 @@ class VerificationForm(RespectfulTextFormMixin, forms.Form):
     skills = SkillsField()
     other_skills = forms.CharField(required=False, max_length=300, label='Other skills (please specify)')
     contact_number = forms.CharField(max_length=30)
-    id_type = forms.ChoiceField(choices=[(v, v) for v in ["Driver's License", 'Passport', 'UMID', 'SSS', 'PhilHealth', 'National ID']])
+    from .id_types import ID_TYPE_CHOICES
+    id_type = forms.ChoiceField(choices=ID_TYPE_CHOICES)
     id_number = forms.CharField(max_length=100, label='ID number')
     complete_address = forms.CharField(max_length=500, required=False, label='Complete address')
     street_address = forms.CharField(max_length=200, required=False, label='House number / street')

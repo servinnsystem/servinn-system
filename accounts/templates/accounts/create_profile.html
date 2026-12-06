@@ -198,12 +198,9 @@
                     <label for="idType">Select Valid ID Type</label>
                     <select id="idType" name="id_type" autocomplete="off" class="form-select" required>
                         <option value="" disabled {% if not user_data.id_type %}selected{% endif %}>Choose ID type</option>
-                        <option value="National ID" {% if user_data.id_type == "National ID" %}selected{% endif %}>National ID</option>
-                        <option value="Driver's License" {% if user_data.id_type == "Driver's License" %}selected{% endif %}>Driver's License</option>
-                        <option value="Passport" {% if user_data.id_type == "Passport" %}selected{% endif %}>Passport</option>
-                        <option value="UMID" {% if user_data.id_type == "UMID" %}selected{% endif %}>UMID</option>
-                        <option value="SSS" {% if user_data.id_type == "SSS" %}selected{% endif %}>SSS ID</option>
-                        <option value="PhilHealth" {% if user_data.id_type == "PhilHealth" %}selected{% endif %}>PhilHealth ID</option>
+                        {% for value, label in id_type_choices %}
+                        <option value="{{ value }}" {% if user_data.id_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
                     </select>
                 </div>
                 <div class="form-group">
