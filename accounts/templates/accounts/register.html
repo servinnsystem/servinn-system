@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,398 +7,27 @@
   <title>SERVINN | Create an account</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: #eff4ee;
-      color: #234637;
-      font: 14px 'Plus Jakarta Sans', sans-serif;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    /* Page Layout */
-    .page {
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 24px;
-      gap: 24px;
-    }
-
-    /* Left Story Panel */
-    .story {
-      position: relative;
-      overflow: hidden;
-      background: #214737;
-      color: white;
-      border-radius: 24px;
-      padding: 42px 48px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 720px;
-    }
-
-    .story:after {
-      content: '';
-      position: absolute;
-      right: -110px;
-      bottom: -130px;
-      border: 1px solid #507052;
-      border-radius: 50%;
-      width: 430px;
-      height: 430px;
-      pointer-events: none;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -1px;
-    }
-
-    .brand-mark {
-      height: 26px;
-      width: 26px;
-      border-radius: 50%;
-      background: linear-gradient(90deg, #55cf89 50%, #d2fa43 50%);
-    }
-
-    .eyebrow {
-      font-size: 10px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #c3d6bc;
-      margin-bottom: 22px;
-    }
-
-    .story h1 {
-      font-size: clamp(38px, 4.1vw, 64px);
-      font-weight: 600;
-      line-height: 1.12;
-      letter-spacing: -2.5px;
-      margin: 0 0 22px;
-      max-width: 500px;
-    }
-
-    .story h1 span {
-      color: #d2fa43;
-    }
-
-    .story p {
-      max-width: 390px;
-      color: #c0d1c5;
-      font-size: 13px;
-      line-height: 1.9;
-    }
-
-    .story-body {
-      padding: 55px 0 35px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .feature {
-      padding: 20px;
-      border: 1px solid #54725c;
-      border-radius: 14px;
-      margin-top: 30px;
-      max-width: 370px;
-      background: #2b503e;
-    }
-
-    .feature strong {
-      display: block;
-      font-size: 13px;
-      margin-bottom: 8px;
-    }
-
-    .feature small {
-      color: #c0d1c5;
-      font-size: 11px;
-      line-height: 1.8;
-    }
-
-    .story-footer {
-      font-size: 10px;
-      color: #bacbbb;
-      letter-spacing: .5px;
-    }
-
-    /* Right Form Side */
-    .form-side {
-      padding: 25px 30px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .top-link {
-      text-align: right;
-      font-size: 12px;
-      color: #748475;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 410px;
-      margin: 40px auto;
-    }
-
-    .kicker {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 1.8px;
-      color: #7b897d;
-    }
-
-    h2 {
-      font-size: 34px;
-      letter-spacing: -1.2px;
-      margin: 12px 0;
-    }
-
-    .subtitle {
-      font-size: 13px;
-      line-height: 1.9;
-      color: #788678;
-      margin: 0 0 28px;
-    }
-
-    /* Form Components */
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 9px;
-    }
-
-    input {
-      width: 100%;
-      border: 1px solid #d5dfd2;
-      border-radius: 9px;
-      background: #fff;
-      padding: 14px 15px;
-      color: #234637;
-      font: 13px 'Plus Jakarta Sans', sans-serif;
-    }
-
-    input::placeholder {
-      color: #a0aa9d;
-    }
-
-    .password-wrap {
-      position: relative;
-    }
-
-    .password-wrap input {
-      padding-right: 70px;
-    }
-
-    .show-password {
-      position: absolute;
-      right: 10px;
-      top: 8px;
-      padding: 7px;
-      background: transparent;
-      color: #48634a;
-      border: 0;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .btn-submit {
-      width: 100%;
-      background: #315b43;
-      color: #fff;
-      border: 0;
-      border-radius: 9px;
-      padding: 15px;
-      font: 600 13px 'Plus Jakarta Sans', sans-serif;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-
-    .btn-submit:hover {
-      background: #214737;
-    }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      color: #8c9789;
-      font-size: 10px;
-      margin: 25px 0;
-    }
-
-    .divider:before,
-    .divider:after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: #dce4d7;
-    }
-
-    .btn-google {
-      text-decoration:none;
-      box-sizing:border-box;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      width: 100%;
-      border: 1px solid #d5dfd2;
-      border-radius: 9px;
-      background: white;
-      color: #294533;
-      font: 500 12px 'Plus Jakarta Sans', sans-serif;
-      padding: 13px;
-      margin-bottom: 11px;
-      cursor: pointer;
-    }
-
-    .btn-google:hover {
-      background: #f4f8ed;
-    }
-
-    .btn-google svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .card-footer {
-      text-align: center;
-      color: #7b897d;
-      font-size: 12px;
-      margin-top: 26px;
-      line-height: 1.8;
-    }
-
-    .card-footer a {
-      font-weight: 700;
-      color: #315b43;
-      text-decoration: underline;
-    }
-
-    .alert {
-      padding: 12px 14px;
-      background: #e3eccf;
-      border-radius: 8px;
-      margin-bottom: 18px;
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .alert.error {
-      background: #f9e6df;
-      color: #984b3e;
-    }
-
-    .page-footer {
-      text-align: center;
-      font-size: 10px;
-      color: #8b9787;
-    }
-
-    #social-auth-status {
-      font-size: 12px;
-      color: #715443;
-      line-height: 1.7;
-    }
-
-    a:focus-visible,
-    button:focus-visible,
-    input:focus-visible {
-      outline: 3px solid #92ae5b;
-      outline-offset: 3px;
-    }
-
-    /* Responsive Design */
-    @media (max-width: 850px) {
-      .page {
-        grid-template-columns: .9fr 1fr;
-        gap: 10px;
-        padding: 12px;
-      }
-
-      .story {
-        padding: 30px;
-        min-height: 680px;
-      }
-
-      .form-side {
-        padding: 22px;
-      }
-
-      .story h1 {
-        font-size: 40px;
-      }
-    }
-
-    @media (max-width: 650px) {
-      .page {
-        display: block;
-        padding: 0;
-      }
-
-      .story {
-        min-height: 0;
-        border-radius: 0;
-        padding: 24px;
-      }
-
-      .story-body,
-      .story-footer {
-        display: none;
-      }
-
-      .form-side {
-        padding: 24px;
-      }
-
-      .login-card {
-        margin: 30px auto;
-      }
-
-      .top-link {
-        text-align: left;
-      }
-
-      .page-footer {
-        padding-bottom: 20px;
-      }
-    }
-  /* Single-column registration layout. */
-    .page { display: flex; justify-content: center; min-height: 100vh; }
-    .form-side { width: 100%; max-width: 560px; }
-
-    .top-link a { display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:11px 17px;border:1px solid #cdddcf;border-radius:10px;background:#f9fcf6;color:#315b43;font-size:13px;font-weight:600;line-height:1.5;text-decoration:none;box-shadow:0 2px 5px #21473708;transition:background .15s,border-color .15s,box-shadow .15s; }
-    .top-link a:hover { background:#e7f0df;border-color:#9bb58a;color:#214737;box-shadow:0 3px 9px #21473714; }
-    .top-link a:focus-visible { outline:3px solid #83a66d;outline-offset:4px; }
-    .top-link a:active { box-shadow:none;background:#dce9d2; }
-    @media(prefers-reduced-motion:reduce) { .top-link a { transition:none; } }
-  </style>
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
 </head>
 <body>
 <div class="site-language-tools">{% include 'includes/language_picker.html' %}</div>
   <main class="page">
 
+
+    <aside class="story" aria-label="Join the SERVINN community">
+      <a class="brand" href="{% url 'home' %}">{% include 'includes/brand_logo.html' %}SERVINN</a>
+      <div class="story-body">
+        <div class="story-badge">Your community. Your next chapter.</div>
+        <h1>A fresh start.<br><span>More possibilities.</span></h1>
+        <p>Join a community where local skills meet local opportunities.</p>
+        <div class="journey">
+          <div class="journey-row"><span class="journey-icon" aria-hidden="true">01</span><div><strong>Create your account</strong><small>Start with your email or continue with Google.</small></div></div>
+          <div class="journey-row"><span class="journey-icon" aria-hidden="true">02</span><div><strong>Tell us about yourself</strong><small>Complete your profile and submit your verification documents.</small></div></div>
+          <div class="journey-row"><span class="journey-icon" aria-hidden="true">03</span><div><strong>Connect with your community</strong><small>Find local work or people for your team after account approval.</small></div></div>
+        </div>
+      </div>
+      <div class="story-footer">Your next opportunity starts with a connection.</div>
+    </aside>
 
     <!-- Account Creation Form -->
     <section class="form-side">
@@ -408,12 +38,13 @@
       <div class="login-card">
         <span class="kicker">Your next chapter</span>
         <h2>Join SERVINN.</h2>
+        <p class="subtitle">Create your account and take the first step toward your next opportunity.</p>
 
         {% for message in messages %}
           <div class="alert {{ message.tags }}" role="alert">{{ message }}</div>
         {% endfor %}
 
-        <p class="privacy-notice" style="font-size:13px;line-height:1.8">Before creating an account, read our  <a href="{% url 'privacy_policy' %}" target="_blank" rel="noopener">Data Privacy Policy</a>
+        <p class="privacy-notice privacy-copy">Before creating an account, read our  <a href="{% url 'privacy_policy' %}" target="_blank" rel="noopener">Data Privacy Policy</a>.</p>
         <form method="POST" action="{% if registration_role == 'employer' %}{% url 'register_employer' %}{% else %}{% url 'register_seeker' %}{% endif %}">
           {% csrf_token %}
           <div class="form-group">
