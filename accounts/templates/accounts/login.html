@@ -383,9 +383,28 @@
         padding-bottom: 20px;
       }
     }
-  /* Single-column sign-in layout. */
-    .page { display: flex; justify-content: center; min-height: 100vh; }
-    .form-side { width: 100%; max-width: 560px; }
+    .page{max-width:1440px;margin:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:28px}
+    .story{background:radial-gradient(ellipse at 0 100%,#42684b,transparent 65%),#193f32;min-height:760px}
+    .story .brand{position:relative;z-index:1;color:#fff}
+    .story .brand img{width:42px;height:42px}
+    .story h1{font-weight:700}
+    .story-body>p{font-size:15px;max-width:400px}
+    .story-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid #6f8d75;border-radius:30px;padding:8px 13px;font-size:11px;color:#e3ecd9;margin-bottom:24px}
+    .story-badge:before{content:'';width:7px;height:7px;background:#d2fa43;border-radius:50%}
+    .journey{display:grid;gap:14px;margin-top:32px;max-width:390px}
+    .journey-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #ffffff24;border-radius:14px;background:#ffffff08}
+    .journey-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#d2fa43;color:#234637;font-size:18px;flex-shrink:0}
+    .journey-row strong{display:block;font-size:13px;margin-bottom:4px}.journey-row small{color:#cad9ce;font-size:11px;line-height:1.5}
+    .form-side{width:100%;min-width:0;padding:12px 14px;justify-content:center;gap:24px}
+    .login-card{max-width:480px;background:white;border:1px solid #dae5dc;border-radius:24px;padding:36px;margin:0 auto;box-shadow:0 14px 48px #173d2c0a}
+    .kicker{color:#537655;font-weight:700}.subtitle{color:#66786b;margin-bottom:26px}.login-card h2{font-size:36px;margin:12px 0 14px}
+    input{min-height:50px;background:#f9fbf8;font-size:14px;border-color:#cfddd1}input:focus{background:#fff;border-color:#66885a}
+    .btn-submit{min-height:50px;font-size:14px;border-radius:11px;box-shadow:0 4px 10px #21473715;transition:background .15s,box-shadow .15s}.btn-submit:active{box-shadow:none}
+    .btn-google{min-height:50px;font-size:13px;border-radius:11px}.privacy-copy{font-size:11px;line-height:1.8;color:#697b6d;margin:18px 0}.privacy-copy a{text-decoration:underline;text-underline-offset:3px}
+    .page-footer{line-height:1.7}.top-link{width:100%;max-width:480px;margin:auto auto 0}.page-footer{margin:0 auto auto}
+    @media(max-width:1000px){.page{gap:18px;padding:18px}.story{padding:32px;min-height:740px}.login-card{padding:28px}.form-side{padding:8px 0}.story h1{font-size:44px}}
+    @media(max-width:760px){.page{display:block;padding:16px}.story{min-height:0;padding:20px 24px;border-radius:20px}.story-body{padding:24px 0 0}.story-body>p,.journey,.story-footer,.story-badge{display:none}.story h1{font-size:30px;letter-spacing:-1px;margin:0;max-width:none}.story .brand{font-size:22px}.form-side{padding:24px 0;gap:20px}.login-card{max-width:520px;padding:28px}.top-link{max-width:520px;margin:0 auto}.page-footer{padding:0}.story-body{display:block}}
+    @media(max-width:400px){.page{padding:10px}.login-card{padding:24px 20px}.login-card h2{font-size:30px}}
 
     .top-link a { display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:11px 17px;border:1px solid #cdddcf;border-radius:10px;background:#f9fcf6;color:#315b43;font-size:13px;font-weight:600;line-height:1.5;text-decoration:none;box-shadow:0 2px 5px #21473708;transition:background .15s,border-color .15s,box-shadow .15s; }
     .top-link a:hover { background:#e7f0df;border-color:#9bb58a;color:#214737;box-shadow:0 3px 9px #21473714; }
@@ -397,9 +416,19 @@
 <body>
 <div class="site-language-tools">{% include 'includes/language_picker.html' %}</div>
   <main class="page">
-    <!-- Left Panel: Story & Branding -->
-
-
+    <aside class="story" aria-label="Welcome to SERVINN">
+      <a class="brand" href="{% url 'home' %}">{% include 'includes/brand_logo.html' %}SERVINN</a>
+      <div class="story-body">
+        <div class="story-badge">Local connections. New possibilities.</div>
+        <h1>Your next chapter<br>starts <span>closer to home.</span></h1>
+        <p>Bring your skills and opportunities together. Find local work or the right people for your team.</p>
+        <div class="journey">
+          <div class="journey-row"><span class="journey-icon" aria-hidden="true">&#8599;</span><div><strong>Find your opportunity</strong><small>Explore jobs that fit your skills and preferences.</small></div></div>
+          <div class="journey-row"><span class="journey-icon" aria-hidden="true">&#9636;</span><div><strong>Keep your progress together</strong><small>Manage your profile, applications, and next steps.</small></div></div>
+        </div>
+      </div>
+      <div class="story-footer">Connecting skills and opportunities in your community.</div>
+    </aside>
     <!-- Right Panel: Authentication Form -->
     <section class="form-side">
       <div class="top-link">
@@ -433,7 +462,7 @@
           <button type="submit" class="btn-submit">Sign in &nbsp; &rarr;</button>
         </form>
 
-        <p style="font-size:13px;line-height:1.8">Learn how your information is used in the <a href="{% url 'privacy_policy' %}" target="_blank" rel="noopener">Data Privacy Policy</a>.</p>
+        <p class="privacy-copy">Learn how your information is used in the <a href="{% url 'privacy_policy' %}" target="_blank" rel="noopener">Data Privacy Policy</a>.</p>
         <div class="divider">or continue with</div>
 
         <a href="{% url 'google_login' %}{% if request.GET.role == 'employer' %}?role=employer{% endif %}" id="google-auth-btn" data-social-provider="google" class="btn-google">
