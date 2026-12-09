@@ -92,6 +92,13 @@ class ProfileUploadTests(SimpleTestCase):
         self.assertContains(response, 'Unable to save your profile.')
         self.assertEqual(self.storage.listdir('')[1], [])
 
+    def test_failed_cleanup_does_not_hide_profile_save_error(self):
+        self.doc.update.side_effect = RuntimeError('database unavailable')
+        with patch.object(self.storage, 'delete', side_effect=RuntimeError('storage unavailable')):
+            response = create_profile(self.request(1))
+        self.assertContains(response, 'Unable to save your profile.')
+        self.assertNotContains(response, 'storage unavailable')
+
     def test_other_account_cannot_read_id(self):
         request = self.request(1)
         self.assertEqual(profile_file(request, 'other@example.com', 'id_document').status_code, 403)

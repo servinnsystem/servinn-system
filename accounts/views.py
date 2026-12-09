@@ -295,9 +295,9 @@ def create_profile(request):
                 return redirect('employer_dashboard')
             return redirect('jobseeker_dashboard')
             
-        except Exception as e:
-            for path in saved_paths:
-                private_storage.delete(path)
+        except Exception:
+            from .uploads import discard_uploads
+            discard_uploads(saved_paths)
             messages.error(request, 'Unable to save your profile. Please try again and reselect your files.')
             return render(request, 'accounts/create_profile.html', profile_context(request.POST))
 

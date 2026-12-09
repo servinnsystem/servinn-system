@@ -256,8 +256,8 @@ def upload_documents(request):
             updates.update({'clearance_status': 'Under Review', 'verified': False})
             ref.update(updates)
         except Exception:
-            for path in paths:
-                private_storage.delete(path)
+            from accounts.uploads import discard_uploads
+            discard_uploads(paths)
             form.add_error(None, 'Unable to save documents. Please try again.')
         else:
             messages.success(request, 'Documents submitted for administrator review.')

@@ -34,7 +34,8 @@ STORAGES = {
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
 }
 
-# The preview's local SQLite and uploads are temporary. Never use real ID documents.
+# Local SQLite and any uploads saved without Supabase are temporary on Render Free.
+# Configure private Supabase storage for persistent uploads; see docs/SUPABASE_UPLOADS.md.
 # Credentials must be supplied through Render Environment / Secret Files.
 SERVINN_MAIL_IGNORE_SAVED = True
 SERVINN_OAUTH_IGNORE_SAVED = True

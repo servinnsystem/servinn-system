@@ -5,7 +5,7 @@ from django.contrib import messages
 
 def role_required(allowed_roles=None):
     """
-    Decorator to restrict access to views based on user session role stored from Firebase.
+    Restrict account views by the authenticated session role; admins require Django superuser access.
     allowed_roles: List of allowed user roles, e.g., ['job_seeker', 'employer', 'admin']
     """
     def decorator(view_func):

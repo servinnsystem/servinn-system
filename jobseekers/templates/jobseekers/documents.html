@@ -19,7 +19,7 @@
 {% if form.errors %}<div class="notice" role="alert"><strong>Please check your uploads.</strong>{{ form.non_field_errors }}<p>Files must be selected again after an unsuccessful submission.</p></div>{% endif %}
 {% for document in documents %}<section class="card document" data-kind="{{ document.kind }}"><div class="document-head"><h2><label for="{{ document.field.id_for_label }}">{{ document.field.label }}</label></h2><span class="tag">{% if document.existing %}On file{% else %}Not uploaded{% endif %}</span></div>
 {% if document.existing %}<div class="existing"><a href="{% url 'profile_file' account_id document.kind %}">Download {{ document.existing.name }}</a>{% if document.existing.uploaded_at %}<br><small>Uploaded {{ document.existing.uploaded_at|date:'M j, Y g:i a' }}</small>{% endif %}</div>{% endif %}
-<div class="file-area"><small>{% if document.existing %}Choose a replacement{% else %}Choose a file{% endif %} &middot; {% if document.kind == 'resume_document' %}PDF{% else %}PDF, JPG or PNG{% endif %} &middot; Up to 5 MB</small>{{ document.field }}<p class="feedback" aria-live="polite"></p><img class="preview" alt="Selected document preview" hidden><button type="button" class="remove" hidden>Clear selection</button></div>{{ document.field.errors }}</section>{% endfor %}
+<div class="file-area"><small>{% if document.existing %}Choose a replacement{% else %}Choose a file{% endif %} &middot; {% if document.kind == 'resume_document' %}PDF{% elif document.kind == 'selfie_document' %}JPG or PNG{% else %}PDF, JPG or PNG{% endif %} &middot; Up to 5 MB</small>{{ document.field }}<p class="feedback" aria-live="polite"></p><img class="preview" alt="Selected document preview" hidden><button type="button" class="remove" hidden>Clear selection</button></div>{{ document.field.errors }}</section>{% endfor %}
 <div class="actions"><div><strong id="selected-count" aria-live="polite">No new files selected</strong><br><small style="color:#d4e0d7">Existing documents stay unless you select replacements.</small></div><button type="submit" id="submit-documents">Submit for review &rarr;</button></div>
 <p class="muted">Submitting any document returns your account to review. Job applications are paused until approval.</p></form></div>
 <aside><section class="card"><h2>Your document folder</h2><div class="count">{{ uploaded_count }} <small style="font-size:13px">of {{ document_type_count }} document types on file</small></div><p class="muted">This is a file count, not your verification score. Upload clearances relevant to your application or requested by the administrator.</p></section><section class="card"><h2>Before you upload</h2><ul><li>Use a clear, readable copy with all edges visible.</li><li>Make sure your name matches your profile.</li><li>Use PDF for your resume.</li><li>Follow the administrator's correction notes.</li></ul><p class="muted">Files are stored privately. Automatic file checks do not verify authenticity; an administrator reviews your documents.</p></section></aside></div></main>
@@ -32,15 +32,15 @@
   const card=input.closest('.document'), feedback=card.querySelector('.feedback'), preview=card.querySelector('.preview'), clear=card.querySelector('.remove');let url;
   function update(){if(url){URL.revokeObjectURL(url);url=null;}preview.hidden=true;preview.removeAttribute('src');input.setCustomValidity('');const file=input.files[0];clear.hidden=!file;
    if(!file){feedback.textContent='';count();return;}
-   const extension=file.name.split('.').pop().toLowerCase();const allowed=card.dataset.kind==='resume_document'?['pdf']:['pdf','png','jpg','jpeg'];
+   const extension=file.name.split('.').pop().toLowerCase();const allowed=card.dataset.kind==='resume_document'?['pdf']:(card.dataset.kind==='selfie_document'?['png','jpg','jpeg']:['pdf','png','jpg','jpeg']);
    if(file.size>5*1024*1024 || !allowed.includes(extension)){input.setCustomValidity('Choose an allowed file no larger than 5 MB.');feedback.textContent='Choose an allowed file no larger than 5 MB.';}
-   else {feedback.textContent=file.name+' ? '+(file.size/1024/1024).toFixed(2)+' MB';if(['png','jpg','jpeg'].includes(extension)){url=URL.createObjectURL(file);preview.src=url;preview.hidden=false;}}
+   else {feedback.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB';if(['png','jpg','jpeg'].includes(extension)){url=URL.createObjectURL(file);preview.src=url;preview.hidden=false;}}
    count();
   }
   input.addEventListener('change',update);clear.addEventListener('click',()=>{input.value='';update();input.focus();});
  });
  form.addEventListener('submit',event=>{if(!inputs.some(input=>input.files.length)){event.preventDefault();document.getElementById('selected-count').textContent='Choose at least one document before submitting.';inputs[0].focus();return;}const button=document.getElementById('submit-documents');button.disabled=true;button.textContent='Uploading...';});
- window.addEventListener('pageshow',()=>{document.getElementById('submit-documents').disabled=false;document.getElementById('submit-documents').textContent='Submit for review ?';count();});
+ window.addEventListener('pageshow',()=>{document.getElementById('submit-documents').disabled=false;document.getElementById('submit-documents').textContent='Submit for review →';count();});
 })();
 </script>{% include 'includes/language_scripts.html' %}
 </body></html>

@@ -21,6 +21,16 @@ class PrivateStorage(LazyObject):
 private_storage = PrivateStorage()
 
 
+def discard_uploads(paths):
+    """Best-effort rollback must not hide the original form/storage failure."""
+    import logging
+    for path in paths:
+        try:
+            private_storage.delete(path)
+        except Exception:
+            logging.getLogger(__name__).warning('Upload rollback failed; storage cleanup is required.')
+
+
 def save_upload(upload):
     path = private_storage.save(uuid4().hex, upload)
     return {
